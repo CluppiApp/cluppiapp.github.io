@@ -68,8 +68,11 @@ p{margin:0 0 24px;color:var(--muted)}
     if(!code)return;
     var link="https://cluppiapp.github.io/join/"+code,done=false,a=document.createElement("textarea");
     a.value=link;a.readOnly=true;a.style.cssText="position:fixed;top:0;opacity:0;font-size:16px";document.body.appendChild(a);
+    // The mark: the app sees its presence without reading the clipboard, so a link copied elsewhere never brings up the question.
+    var mark=function(e){e.clipboardData.setData("text/plain",link);e.clipboardData.setData("application/x-cluppi-invite","1");e.preventDefault();};
+    document.addEventListener("copy",mark);
     try{a.select();a.setSelectionRange(0,link.length);done=document.execCommand("copy");}catch(e){}
-    a.remove();
+    document.removeEventListener("copy",mark);a.remove();
     if(!done&&navigator.clipboard)navigator.clipboard.writeText(link).catch(function(){});
   });
 })();
