@@ -42,26 +42,36 @@ p{margin:0 0 24px;color:var(--muted)}
 </svg></div>
 <h1 id="title"></h1>
 <p id="text"></p>
-<a id="open" class="btn primary" href="#"></a>
-<a id="store" class="btn secondary" href="https://apps.apple.com/app/id6828498032"></a>
+<a id="store" class="btn primary" href="https://apps.apple.com/app/id6828498032"></a>
+<a id="open" class="btn secondary" href="#"></a>
+<p id="after" class="note"></p>
 <p id="desktop" class="note desktop"></p>
 <p id="code" class="note"></p>
 </main>
 <script>
 (function(){
   var T={
-    en:{title:"You are invited to a Cluppi group",text:"Open this link on your iPhone to join.",open:"Open in Cluppi",store:"Download from the App Store",desktop:"Cluppi is an iPhone app. Open this page on your iPhone.",code:"Invite code"},
-    uk:{title:"Вас запросили до групи в Cluppi",text:"Відкрийте це посилання на iPhone, щоб приєднатися.",open:"Відкрити в Cluppi",store:"Завантажити з App Store",desktop:"Cluppi — застосунок для iPhone. Відкрийте цю сторінку на iPhone.",code:"Код запрошення"},
-    es:{title:"Te han invitado a un grupo de Cluppi",text:"Abre este enlace en tu iPhone para unirte.",open:"Abrir en Cluppi",store:"Descargar desde el App Store",desktop:"Cluppi es una app para iPhone. Abre esta página en tu iPhone.",code:"Código de invitación"}
+    en:{title:"You are invited to a Cluppi group",text:"Get the app to join. The button also copies your invite link.",after:"After installing, open Cluppi. If it doesn’t ask about the group, come back here and tap the second button.",open:"Already installed? Open Cluppi",store:"Download from the App Store",desktop:"Cluppi is an iPhone app. Open this page on your iPhone.",code:"Invite code"},
+    uk:{title:"Вас запросили до групи в Cluppi",text:"Завантажте застосунок, щоб приєднатися. Кнопка також скопіює ваше запрошення.",after:"Після встановлення відкрийте Cluppi. Якщо він не запитає про групу, поверніться сюди й натисніть другу кнопку.",open:"Уже встановлено? Відкрити Cluppi",store:"Завантажити з App Store",desktop:"Cluppi — застосунок для iPhone. Відкрийте цю сторінку на iPhone.",code:"Код запрошення"},
+    es:{title:"Te han invitado a un grupo de Cluppi",text:"Descarga la app para unirte. El botón también copia tu enlace de invitación.",after:"Después de instalarla, abre Cluppi. Si no te pregunta por el grupo, vuelve aquí y toca el segundo botón.",open:"¿Ya la tienes? Abrir Cluppi",store:"Descargar desde el App Store",desktop:"Cluppi es una app para iPhone. Abre esta página en tu iPhone.",code:"Código de invitación"}
   };
   var lang=(navigator.language||"en").slice(0,2); var t=T[lang]||T.en; document.documentElement.lang=T[lang]?lang:"en";
   var m=location.pathname.match(/^\/join\/([A-Za-z0-9]{6,32})\/?$/); var code=m?m[1].toLowerCase():"";
-  document.getElementById("title").textContent=t.title; document.getElementById("text").textContent=t.text;
+  document.getElementById("title").textContent=t.title; document.getElementById("text").textContent=code?t.text:"";
   document.getElementById("store").textContent=t.store; document.getElementById("desktop").textContent=t.desktop;
   var open=document.getElementById("open"); open.textContent=t.open;
   // A link to the same domain would stay in Safari (Apple: universal links do not open the app from the same domain), so the button uses the app scheme.
   open.href=code?"cluppi://join/"+code:"#";
-  if(code){var c=document.getElementById("code");c.textContent=t.code+": ";var s=document.createElement("span");s.className="code";s.textContent=code;c.appendChild(s);} else {open.style.display="none";}
+  if(code){var c=document.getElementById("code");c.textContent=t.code+": ";var s=document.createElement("span");s.className="code";s.textContent=code;c.appendChild(s);document.getElementById("after").textContent=t.after;} else {open.style.display="none";}
+  // The invite survives the App Store: the app offers to paste it at its first launch. The tap itself still opens the App Store.
+  document.getElementById("store").addEventListener("click",function(){
+    if(!code)return;
+    var link="https://cluppiapp.github.io/join/"+code,done=false,a=document.createElement("textarea");
+    a.value=link;a.readOnly=true;a.style.cssText="position:fixed;top:0;opacity:0;font-size:16px";document.body.appendChild(a);
+    try{a.select();a.setSelectionRange(0,link.length);done=document.execCommand("copy");}catch(e){}
+    a.remove();
+    if(!done&&navigator.clipboard)navigator.clipboard.writeText(link).catch(function(){});
+  });
 })();
 </script>
 </body>
